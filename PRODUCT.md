@@ -10,10 +10,10 @@ web
 Existing codebase: a single self-contained vanilla HTML/CSS/JS page (`dashboard_template.html`) with no framework, plus `build.py` (standard-library Python) that bakes in the player-name table and writes `index.html`. GitHub Pages serves `index.html` from this repo; the page fetches live data in the browser.
 
 ## Users
-The owner (Sleeper username `ktob`) plays in roughly 40 Sleeper fantasy football leagues at once and is the primary user. Any Sleeper user can now enter a username and use it; the first person beyond the owner is a curious leaguemate who should be exploring every feature within a minute. The stated ambition is a wider fantasy-football audience later, possibly on the App Store; no audience beyond the owner and friends is confirmed yet. The dashboard is used on a phone, in quick glances while NFL games are live.
+The owner plays in dozens of Sleeper fantasy football leagues at once and is the primary user. Any Sleeper user can now enter a username and use it; the first person beyond the owner is a curious leaguemate who should be exploring every feature within a minute. The stated ambition is a wider fantasy-football audience later, possibly on the App Store; no audience beyond the owner and friends is confirmed yet. The dashboard is used on a phone, in quick glances while NFL games are live.
 
 ## Product Purpose
-Exposure tells someone in many Sleeper leagues, per NFL game and per player, how many of their leagues start each player versus how many opponents start him, so they know who to root for and against, plus where every matchup is headed. Success is a Sunday glance that answers "who do I root for in this game?" without opening 40 leagues. The automated lineup-setting bot is a separate project (`KtobTTV/sleeper-lineup-bot`).
+Exposure tells someone in many Sleeper leagues, per NFL game and per player, how many of their leagues start each player versus how many opponents start him, so they know who to root for and against, plus where every matchup is headed. Success is a Sunday glance that answers "who do I root for in this game?" without opening every league. The automated lineup-setting bot is a separate project (`KtobTTV/sleeper-lineup-bot`).
 
 ## Positioning
 Aggregates exposure across all of one person's leagues into a single net (+/−) per player, game by game, with the matchup perspective built in: leagues marked Tanking in Settings reverse the sign. Stock fantasy apps show one league at a time.
@@ -35,7 +35,7 @@ Aggregates exposure across all of one person's leagues into a single net (+/−)
 The product is named **Exposure**: a multi-league player's exposure to each NFL player, net of opponents. "Root for" / "Root against" stay as the in-app labels. The repo is `KtobTTV/Exposure` and the page is served at https://ktobttv.github.io/Exposure/ (the old `/root-for-against/` address no longer works).
 
 ## Evidence on Hand
-Live data against the owner's real leagues (41 leagues, 14 games in Week 8) was used to verify the dashboard. No testimonials, user counts, or external usage evidence exist; do not invent any.
+Live data from the owner's own leagues during a regular-season week was used to verify the dashboard. No testimonials, user counts, or external usage evidence exist; do not invent any.
 
 ## Product Principles
 - Glanceable first: the answer to "who do I root for in this game?" must read in a second on a phone, mid-game.

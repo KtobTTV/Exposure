@@ -31,6 +31,13 @@ Date: 2026-11-18 · Revision: v1.2 with the owner decisions of 2026-11-18 (no ne
 | UI sketch | Recomputed so every figure reconciles exactly (v1.1's sketch figures didn't) |
 | New open item | **O19:** confirm the interpretation that rows over 30 days old appear in the secondary figure when Estimated |
 
+## Revision 2026-11-18c: remaining decisions approved
+
+- **Settled:** the owner approved the recommended defaults for **O7, O9, O10, O11, O12, O13, O15, O16, O17, O18 and O19**. They're recorded in the decision register; the "[Owner Ox]" markers in the design are now marked "settled".
+- **Still open:** only **O3** (KTC distribution), deferred until KTC replies.
+- **No methodology changed:** each approved default was already what the documents described.
+- **Next gate:** G0, the owner's approval to start synthetic work (roadmap track T1).
+
 ## Changes from v1.1 to v1.2 (summary)
 
 1. **Providers:** KTC is primary again and Sleeper is the league-data provider; both permissions are pending. DynastyProcess is a contingency only.

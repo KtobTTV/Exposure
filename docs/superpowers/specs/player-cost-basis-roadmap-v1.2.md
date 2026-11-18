@@ -8,7 +8,7 @@ Date: 2026-11-18 · Relates to `player-cost-basis-design-v1.2.md` · Supersedes 
 
 | Gate | Meaning | Who |
 |---|---|---|
-| **G0** | Owner approves design v1.2 and the remaining open decisions (O7, O9–O13, O15–O19). O1, O2, O4, O5, O6, O8 and O14 are settled; O3 is deferred. | Owner |
+| **G0** | Owner approves design v1.2 to start synthetic work. Every decision except O3 is settled (O7, O9–O13 and O15–O19 approved as the recommended defaults on 2026-11-18); O3 is deferred until KTC replies. | Owner |
 | **SL** | Sleeper's written permission received, scope recorded in `.private/` | Owner |
 | **KT** | KTC's written permission received, scope (K1–K11) recorded | Owner |
 | **B** | Private real-league validation accepted | Owner |

@@ -25,8 +25,19 @@ Date: 2026-11-18 (decisions recorded 2026-11-18) · Relates to `player-cost-basi
 | **O6** | Aggregate percentage | **Settled** | R = ΣV/ΣC − 1 over identical rows. Reconciles with the averages shown. Cost-weighted, not an average of percentages. Individual returns are accessible. "Free" for a zero-cost share. "n/a" when ΣC = 0. Waivers and free agents separate. No-current-value shares are excluded from both sides, never 0. |
 | **O8** | K, DEF and IDP | **Settled** | Unknown, never zero, in trades, auctions and every other acquisition. Affected pricing becomes Estimated or Unpriced by the evidence. Never redistributed and then labeled exact. |
 | **O14** | Git history cleanup | **Settled; executed 2026-11-18** (see the change log, Git cleanup report) | The unpushed history is replaced by one clean v1.2 commit. v1.0/v1.1 are out of history. `.private/` is ignored. `PRODUCT.md` is generalized. **Not pushed.** |
+| **O7** | Trades that include FAAB | **Settled** (recommended default) | Estimated, "FAAB not counted" |
+| **O9** | How league adjustments use KTC's format values | **Settled** (recommended default) | One model for all leagues; KTC's 1QB/TEP values used for calibration only |
+| **O10** | Where scoring-model stats come from | **Settled** (recommended default) | Each device fetches Sleeper weekly stats (after Gate SL); no published extract |
+| **O11** | A calibration dimension that fails its accuracy test | **Settled** (recommended default) | Prior k = 0.5, labeled "uncalibrated" |
+| **O12** | Slow drafts (more than 7 days) | **Settled** (recommended default) | Interpolated pick dates; Market-approximate with timing `interpolated` |
+| **O13** | IDP league | **Settled** (recommended default) | Included; IDP players Unpriced; multipliers marked approximate |
+| **O15** | Rookie taken with a pick acquired by trade | **Settled** (recommended default) | The rookie's draft-day value; the pick's trade cost doesn't carry through |
+| **O16** | Players who came with an orphan team | **Settled** (recommended default) | Unpriced, "Came with team" |
+| **O17** | Old trades with no KTC history | **Settled** (recommended default) | Estimated at today's value, labeled; secondary figure only |
+| **O18** | After a model release | **Settled** (recommended default) | Recalculate everything, with a notice; previous figures kept for comparison |
+| **O19** | Rows more than 30 days old | **Settled** (recommended default) | Estimated rows over 30 days old appear in the secondary figure; excluded from the headline |
 
-### Interpretation recorded for O4 (please confirm or correct)
+### Interpretation recorded for O4 (confirmed by the owner as O19)
 
 The O4 table says rows over 30 days old are "Estimated or Unpriced… Excluded", and that future observations "may only be used in the separately displayed Estimated figure". v1.2 reads these together as follows:
 - **Over 30 days with an earlier observation:** Estimated. Excluded from the **headline**, but shown in the **secondary figure** alongside other Estimated rows.
@@ -47,9 +58,14 @@ If you meant rows over 30 days to be left out of the secondary figure as well, i
 
 ## Remaining open decisions
 
-| # | Question | Options and consequences | Recommended default |
+**Only O3**, deferred until KTC's written reply and then decided per the scope granted.
+
+## Record of options for the decisions settled on 2026-11-18
+
+Kept so the trade-offs behind each approved default stay visible. The owner approved option **(a)** for each one.
+
+| # | Question | Options and consequences | Approved |
 |---|---|---|---|
-| **O3** | KTC distribution to friends | **Deferred** (above). Decided after KTC's reply, per the scope granted. | — |
 | **O7** | Trades that include FAAB | (a) Estimated, "FAAB not counted": accurate labeling, but those trades leave the headline. (b) Priced ignoring FAAB: they stay in the headline, with the cost misstated by an unknown amount. | **(a)** |
 | **O9** | How league adjustments use KTC's format values | (a) One model for all leagues (KTC Superflex × modeled multiplier; KTC's 1QB/TEP values used for calibration): comparable everywhere, depends on model accuracy. (b) KTC's own 1QB/TEP values where they match, the model elsewhere: closest to KTC where it applies, but leagues end up valued by two methods. | **(a)** |
 | **O10** | Where scoring-model stats come from | (a) Each device fetches Sleeper weekly stats (~36 calls per model release, cached): needs only endpoint permission. (b) A job publishes an extract: fewer calls per device, but also needs Sleeper's permission to republish (S6). | **(a)** |

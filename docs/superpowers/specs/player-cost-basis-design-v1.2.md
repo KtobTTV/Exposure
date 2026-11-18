@@ -1,9 +1,9 @@
 # Player Cost Basis — Design v1.2
 
 Date: 2026-11-18 · Status: **draft for owner review. Nothing is implemented.**
-- **Settled by the owner (2026-11-18):** O1, O4, O5, O6, O8, O14.
+- **Settled by the owner (2026-11-18):** O1, O2 and O4–O19 (O7, O9–O13 and O15–O19 approved as the recommended defaults).
 - **Deferred:** O3.
-- **Remaining open:** the decisions listed in `player-cost-basis-owner-decisions-v1.2.md`.
+- **Remaining open:** none besides O3, which waits on KTC's reply. Next step: G0 approval to start synthetic work.
 Supersedes: v1.1 (`player-cost-basis-design-v1.1.md`) and v1.0 (`2026-11-18-player-cost-basis-design.md`).
 Companions:
 - `player-cost-basis-audit-response-v1.2.md`
@@ -170,7 +170,7 @@ price(assetKey, eventInstant) → PriceObservation {
 ```
 
 - **Base unit:** the KTC **Superflex** value. Format and scoring adjustments come from layer 5 (§7).
-- **Variants:** KTC's own 1QB and TE-premium variants are used **for calibration only**, not as the per-league value. This keeps one consistent model across leagues that combine settings KTC doesn't offer, such as 6-point pass TDs or first-down scoring. *[Claude; an alternative is open as Owner O9.]*
+- **Variants:** KTC's own 1QB and TE-premium variants are used **for calibration only**, not as the per-league value. This keeps one consistent model across leagues that combine settings KTC doesn't offer, such as 6-point pass TDs or first-down scoring. (O9, settled.)
 - **No rescaling:** KTC history is used as published (no per-snapshot rescaling). V-KTC-4 checks for scale discontinuities; if one is found, it comes back to the owner.
 
 ### 4.2 KTC data the job retrieves (within granted scope)
@@ -185,7 +185,7 @@ price(assetKey, eventInstant) → PriceObservation {
 
 - **Source:** Sleeper weekly stats for the two most recent completed regular seasons.
 - **Where they're fetched:** either each device fetches them itself (~36 calls per model release, cached), or a job publishes a compact extract.
-- **Default:** fetch on the device. That needs only S2. Publishing an extract also needs S6 [Owner O10].
+- **Default:** fetch on the device. That needs only S2. Publishing an extract would also need S6 (O10, settled: fetch on the device).
 
 ### 4.4 Storage and distribution of KTC data: **decision deferred (O3)**
 
@@ -271,7 +271,7 @@ TradeGroup{ txId, instant, sent:[asset], received:[asset], faabSent, faabReceive
 
 - **Transactions:** `created` (ms, UTC). The **market date** is the America/New_York calendar date of that instant [Assumption: KTC dates are US Eastern → V-KTC-2].
 - **Drafts ≤ 7 days** (`last_picked − start_time`): every pick is dated at `start_time`, quality `draft-start`.
-- **Slow drafts > 7 days:** pick instants are interpolated linearly by `pick_no` between `start_time` and `last_picked`, quality `interpolated` [Owner O12].
+- **Slow drafts > 7 days:** pick instants are interpolated linearly by `pick_no` between `start_time` and `last_picked`, quality `interpolated` (O12, settled).
 
 ### 5.6 League settings by season (O5, settled)
 
@@ -316,7 +316,7 @@ TradeGroup{ txId, instant, sent:[asset], received:[asset], faabSent, faabReceive
 | Tier | Triggered by | Shown as | Counts in |
 |---|---|---|---|
 | **Market-observed** | Age 0–2 days, with every other dimension clean (`exact`/`draft-start`, `verified`, `complete`, `known`) | Cost · "KTC Mar 3 (1 day before)" | **Headline** |
-| **Market-approximate** | Age 3–7 days; **or** timing `interpolated` (O12 default); **or** universe `unverified` (each labeled with its own reason) | "~" · cost · reason · observation date | **Headline** |
+| **Market-approximate** | Age 3–7 days; **or** timing `interpolated` (O12); **or** universe `unverified` (each labeled with its own reason) | "~" · cost · reason · observation date | **Headline** |
 | **Stale historical estimate** | Age 8–30 days (an observation from before the acquisition, but stale) | "≈ stale" · cost · "KTC value from 19 days before" | **Secondary figure** |
 | **Estimated** | Age > 30 days with a prior observation; **or** only a **future** observation exists; **or** priced at today's value (no history); **or** consideration `understated`/`overstated`/`FAAB-excluded`; **or** `settings-uncertain` | "≈" · cost · explicit reason | **Secondary figure** |
 | **Unpriced** | No defensible evidence (§6.2–6.7) | A label only | Neither |
@@ -360,7 +360,7 @@ where `settings_season(t)` is the league's settings in the **season of the trade
 **Rules for incomplete trades.** An unknown piece's consideration is **never** silently redistributed and then labeled market-priced.
 1. **Unknown on the sent side** (e.g., the user sent a K): the cost is understated, so every valued received asset is **Estimated** (consideration `understated`: "1 piece sent without value"). If the entire sent side is unknown, every received asset is Unpriced.
 2. **Unknown on the received side:** the valued received assets would absorb that piece's share, so they're **Estimated** (consideration `overstated`: "1 piece received without value"). The unknown received asset is Unpriced.
-3. **FAAB moved either way:** Estimated ("FAAB not counted") [Owner O7].
+3. **FAAB moved either way:** Estimated ("FAAB not counted") (O7, settled).
 4. **Zero consideration** (C = 0 because only FAAB or nothing was sent): Unpriced.
 5. **Three-team trades:** only the assets this roster sent and received.
 6. **Picks:** priced with information known on the trade date:
@@ -467,7 +467,7 @@ Let V = the auction's picks that are **valued, not keepers, and have a numeric a
 **Fit:**
 - `k_d = Σ ln r · ln m / Σ (ln r)^2` over that dimension's anchors, through the origin, in log space.
 - **Robustness:** because format has one anchor at a single date, the fit is repeated on **one anchor date per season** (each season's market against that season's stats model). This gives up to 6 out-of-sample checks across 2021–2026.
-- **Acceptance:** in-sample error ≤ 5%, out-of-sample ≤ 8%, and the across-season standard deviation of k ≤ 0.1. Otherwise that dimension is "uncalibrated", with a prior of k = 0.5 [Owner O11].
+- **Acceptance:** in-sample error ≤ 5%, out-of-sample ≤ 8%, and the across-season standard deviation of k ≤ 0.1. Otherwise that dimension is "uncalibrated", with a prior of k = 0.5, labeled "uncalibrated" (O11, settled).
 - **Uncovered effects:** lineup-structure effects that no anchor covers, such as two-TE lineups or extra flex slots, use k_fmt and are labeled "uncalibrated structure".
 - **Research note:** pre-permission research suggests a single k fits the TEP and 1QB anchors closely once compared as relative ratios. The figures stay private until K5/K7 cover publishing them.
 
@@ -618,6 +618,18 @@ v1.1's sketch showed "4,410 / +82%". Those figures didn't reconcile with its own
 15. **O8:** K/DEF/IDP are unknown, never zero, in every acquisition method.
 16. **O14:** the unpushed history is replaced by one clean v1.2 commit; nothing is pushed without separate approval.
 17. **O3:** **deferred** until KTC replies.
+18. **O7, O9–O13, O15–O19:** the recommended defaults were approved on 2026-11-18. The full list is in the owner-decisions register. In brief:
+    - **O7:** FAAB trades are Estimated.
+    - **O9:** one model for all leagues.
+    - **O10:** stats are fetched on the device.
+    - **O11:** k = 0.5 prior when a calibration fails.
+    - **O12:** slow-draft picks get interpolated dates and are Market-approximate.
+    - **O13:** the IDP league is included, with IDP players Unpriced.
+    - **O15:** a rookie from a traded-for pick costs his draft-day value.
+    - **O16:** "Came with team" players are Unpriced.
+    - **O17:** pre-history trades are Estimated at today's value.
+    - **O18:** costs are recalculated with a notice after a model release.
+    - **O19:** Estimated rows over 30 days old go in the secondary figure.
 
 ## 12. Left to the builder
 

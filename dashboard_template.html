@@ -323,7 +323,7 @@ const BUILD="__BUILD__", PLAYERS=__PLAYERS__, API="https://api.sleeper.app/v1";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-let S={week:null,season:null,curWeek:null,data:null,tab:"games",view:"all",sort:"impact",busy:false,open:{},pdet:{},gs:{},sb:null,sc:{},finalOpen:null,lgOpen:{},projs:{},pts:{},status:"all",fopen:false,more:{},pfin:null,pbye:null,peven:null,mopen:{},mfin:null,mAt:0,mBusy:false,tok:0,epoch:0,busyWeek:null,loading:false,err:null,stepT:null};
+let S={week:null,season:null,curWeek:null,data:null,tab:"games",view:"all",sort:"impact",busy:false,open:{},pdet:{},gs:{},sb:null,sc:{},finalOpen:null,lgOpen:{},projs:{},pteam:{},pts:{},status:"all",fopen:false,more:{},pfin:null,pbye:null,peven:null,mopen:{},mfin:null,mAt:0,mBusy:false,tok:0,epoch:0,busyWeek:null,loading:false,err:null,stepT:null};
 
 {const U=store.get("rfa-ui")||{};const ok=(v,l,d)=>l.includes(v)?v:d;
  S.money=!!U.money||U.tab==="value";S.tab=U.tab==="value"?"players":ok(U.tab,["games","players","matchups"],"games");S.msort=ok(U.msort,["close","proj","stake","left","alpha"],"proj");S.vmin=[0,10,25,50,100,250].includes(+U.vmin)?+U.vmin:0;S.view=ok(U.view,["all","for","against"],"all");
@@ -368,6 +368,7 @@ async function load(week){
   const teamGame={};for(const k in games){teamGame[games[k].away]=k;teamGame[games[k].home]=k}
   const shares={}, lgList=[], muOut=[], failedNames=[]; let nLg=0, failed=0;
   const projs=await projFor(w,true).catch(()=>({}));
+  const live=S.pteam[w]||{},who=async pid=>{const p=await pinfo(pid);return live[pid]&&live[pid]!==p[2]?[p[0],p[1],live[pid],p[3]]:p};   // baked team can be stale after a trade
   await pool(lgs,async lg=>{
     try{
       const [rosters,mus,users]=await Promise.all([get(`${API}/league/${lg.league_id}/rosters`),
@@ -394,14 +395,14 @@ async function load(week){
   });
   const rows=[];
   for(const pid in shares){
-    const [name,pos,team,espn]=await pinfo(pid), s=shares[pid], gk=teamGame[team];
+    const [name,pos,team,espn]=await who(pid), s=shares[pid], gk=teamGame[team];
     rows.push({pid,name,pos,team,espn:espn||"",f:s.f.length,a:s.a.length,net:s.f.length-s.a.length,fl:s.f,al:s.a,game:gk||null});
   }
   for(const r of rows)if(r.game)games[r.game].rows.push(r);
   const gl=Object.values(games).filter(g=>g.rows.length);
   for(const g of gl)g.rows.sort((a,b)=>(b.f+b.a)-(a.f+a.a)||Math.abs(b.net)-Math.abs(a.net)||a.name.localeCompare(b.name));
   gl.sort((a,b)=>(a.date||"9").localeCompare(b.date||"9")||(b.rows.reduce((t,r)=>t+r.f+r.a,0)-a.rows.reduce((t,r)=>t+r.f+r.a,0)));
-  for(const m of muOut)for(const sd of [m.me,m.them]){if(!sd)continue;for(const x of sd.st){if(x.pid==="0")continue;const [nme,pos,team]=await pinfo(x.pid);x.name=nme;x.pos=pos;x.team=team;x.game=teamGame[team]||null}}
+  for(const m of muOut)for(const sd of [m.me,m.them]){if(!sd)continue;for(const x of sd.st){if(x.pid==="0")continue;const [nme,pos,team]=await who(x.pid);x.name=nme;x.pos=pos;x.team=team;x.game=teamGame[team]||null}}
   const gstat={};for(const k in games)gstat[k]=games[k].status;
   return {week:w,season:S.season,leagues:nLg,failed,failedNames,gstat,lgList,matchups:muOut,rows,games:gl,at:Date.now(),schedGames:Object.keys(games).length};
 }
@@ -416,7 +417,7 @@ const SPECS={QB:[["Passing yards","passYd"],["Rushing yards","rushYd"],["Passing
 async function projFor(w,force){
   if(S.projs[w]&&!force)return S.projs[w];
   try{const rows=await get(`https://api.sleeper.com/projections/nfl/${S.season}/${w}?season_type=regular&order_by=ppr&position[]=QB&position[]=RB&position[]=WR&position[]=TE&position[]=K&position[]=DEF&position[]=LB&position[]=DL&position[]=DB`);
-    const m={};for(const r of rows)m[String(r.player_id)]=r.stats||{};return S.projs[w]=m}catch(e){return S.projs[w]||{}}
+    const m={},t={};for(const r of rows){m[String(r.player_id)]=r.stats||{};if(r.team)t[String(r.player_id)]=r.team}S.pteam[w]=t;return S.projs[w]=m}catch(e){return S.projs[w]||{}}
 }
 let ptsP=null;
 function loadPts(w,force){
@@ -583,7 +584,7 @@ function liveLine(r){
   const line=[pt,bits.slice(0,3).map(b=>`<span class="nw">${b}</span>`).join(" · ")].filter(Boolean).join(" · ");
   return line?`<div class="sline">${line}</div>`:"";
 }
-const tlogo=t=>t&&t!=="FA"?`<img class="tlogo" src="https://sleepercdn.com/images/team_logos/nfl/${esc(t.toLowerCase())}.png" alt="" width="18" height="18" loading="lazy" onerror="this.remove()">`:"";
+const tlogo=t=>t&&t!=="FA"?`<img class="tlogo" src="https://sleepercdn.com/images/team_logos/nfl/${esc(t.toLowerCase())}.png" alt="" width="18" height="18" decoding="async" onerror="this.remove()">`:"";
 function rowHtml(r,showGame){
   const gp=showGame?gameParts(r):null,counts=`for ${r.f} · against ${r.a}`;
   const meta=showGame?`<span class="sub nw">${esc(r.pos)} ${esc(r.team)}${gp.opp?" · "+esc(gp.opp):""}</span><div class="sub nw">${gp.when?gp.when+" · ":""}${counts}</div>`:`<span class="sub nw">${esc(r.pos)} ${esc(r.team)}</span>`;
@@ -943,7 +944,7 @@ function renderInner(){
       const inList=new Set(d.rows.map(r=>String(r.pid)));
       const hits=Object.entries(PLAYERS).filter(([id,p])=>!inList.has(String(id))&&p[0].toLowerCase().includes(q)).slice(0,8);
       html=hits.length?`<div class="meta">Not started by you or any opponent this week (0 / 0):</div>`+hits.map(([id,p])=>
-        `<div class="card"><div class="row"><div class="nm"><b>${esc(p[0])}</b> <span class="sub">${esc(p[1])} ${esc(p[2])}</span></div><span class="net z">0</span></div></div>`).join("")
+        `<div class="card"><div class="row"><div class="nm">${tlogo(p[2])}<b>${esc(p[0])}</b> <span class="sub">${esc(p[1])} ${esc(p[2])}</span></div><span class="net z">0</span></div></div>`).join("")
         :`<div class="empty">No player matches “${esc(q)}”.</div>`;
     }else if(!rows.length){
       html=`<div class="card"><div class="empty">${S.status==="active"?"No live or upcoming players match.":S.status==="done"?"No finished players match.":view==="all"?"No players to show.":"No players match this filter."}${S.status==="all"?"":'<button data-showall="1">Show all players</button>'}</div></div>`;

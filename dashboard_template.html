@@ -39,6 +39,12 @@ border-radius:10px;padding:0 12px;min-height:44px;-webkit-appearance:none}
 .sec+.prow>.row,.card>.prow:first-child>.row,.card>.row:first-child{border-top:0}
 .row .nm{flex:1;min-width:0}.row b{font-weight:600}
 .sub{color:var(--mute);font-size:13px}
+.pobar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px;padding:8px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.posw{display:flex;align-items:center;gap:10px;background:none;border:0;padding:4px 0;color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
+.posw .trk{width:38px;height:22px;border-radius:11px;background:var(--line);position:relative;flex:none;transition:background .15s}
+.posw .trk::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .15s}
+.posw[aria-checked=true] .trk{background:var(--good)}.posw[aria-checked=true] .trk::after{left:19px}
+.pobar .sub{text-align:right}
 .net{min-width:44px;text-align:center;font-weight:700;border-radius:99px;padding:2px 8px;font-variant-numeric:tabular-nums}
 .net.p{background:var(--goodbg);color:var(--good)}.net.n{background:var(--badbg);color:var(--bad)}.cnt{color:var(--mute);font-size:13px;white-space:nowrap}
 .det{padding:2px 12px 10px 12px;font-size:14px;display:none}
@@ -311,7 +317,8 @@ try{applyTheme(JSON.parse(localStorage.getItem("rfa-theme"))||"")}catch(e){apply
  </ul><h3 class="hh">Stat bars</h3><ul>
  <li>Stat bars: the filled part is what he has so far and the tick is the line. A stub past the tick means he's over it. Bars only compare him to the line; swing and points tell you whether he helped. "DK" means a DraftKings line. "proj" means a Sleeper projection, used when no DraftKings line is posted. "game proj" is his projected fantasy points for the whole game. "anytime" is the touchdown line: 0.5, so one TD is over.</li>
  </ul><h3 class="hh">Matchups</h3><ul>
- <li>The Matchups tab shows your score in every league this week, the closest first. While players are left, the pill shows where you should finish ("Proj win by 10.8") and the line under it shows where you stand now ("Now: down 3.2"). Live players count what they have plus their projection for the time left. "Toss-up" means the projected finish is within 5 points. Scoring is each league's own. The count at the top says how many are headed your way. In tank leagues, losing is the goal, so the pill also says "good" or "bad", e.g. "Proj loss by 6.9 · good".</li>
+ <li>The Matchups tab shows your score in every league this week, the closest first. While players are left, the pill shows where you should finish ("Proj win by 10.8") and the line under it shows where you stand now ("Now: down 3.2"). Live players count what they have plus their projection for the time left. "Toss-up" means the projected finish is within 5 points. Scoring is each league's own. The count at the top says how many are headed your way. In tank leagues, losing is the goal, so the pill also says "good" or "bad", e.g. "Proj loss by 6.9 · good". A league where you have no opponent, such as a playoff bye, says "Playoff bye" (or "Eliminated"). Those starters don't count anywhere in the app that week, since their points can't change a result.</li>
+ <li>In the playoffs, Games and Players show a <b>Playoff teams only</b> switch. Turn it on to drop every league where you missed the playoffs or have been knocked out, so you see only the players who still matter for teams that can win. Matchups and Settings still list every league.</li>
  </ul><h3 class="hh">Players</h3><ul>
  <li>On the Players tab, # and $ switch between counting leagues and counting buy-in dollars (the Games tab has the same switch, "Leagues / Buy-in $", and the choice is shared), and the sliders button opens the ranking and filters. The strongest root-for and root-against players come first. Players who cancel out (0) sit in a collapsed "Even" group, and finished players in a collapsed group at the bottom.</li>
  <li>"$" (count buy-in dollars) adds up the buy-ins of every league where a player is for or against you. "+$320" means he's for you in $320 more of buy-ins than against you. Set the buy-ins under Leagues in Settings; they stay on this device only.</li>
@@ -326,9 +333,9 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){retu
 let S={week:null,season:null,curWeek:null,data:null,tab:"games",view:"all",sort:"impact",busy:false,open:{},pdet:{},gs:{},sb:null,sc:{},finalOpen:null,lgOpen:{},projs:{},pteam:{},pts:{},status:"all",fopen:false,more:{},pfin:null,pbye:null,peven:null,mopen:{},mfin:null,mAt:0,mBusy:false,tok:0,epoch:0,busyWeek:null,loading:false,err:null,stepT:null};
 
 {const U=store.get("rfa-ui")||{};const ok=(v,l,d)=>l.includes(v)?v:d;
- S.money=!!U.money||U.tab==="value";S.tab=U.tab==="value"?"players":ok(U.tab,["games","players","matchups"],"games");S.msort=ok(U.msort,["close","proj","stake","left","alpha"],"proj");S.vmin=[0,10,25,50,100,250].includes(+U.vmin)?+U.vmin:0;S.view=ok(U.view,["all","for","against"],"all");
+ S.money=!!U.money||U.tab==="value";S.tab=U.tab==="value"?"players":ok(U.tab,["games","players","matchups"],"games");S.msort=ok(U.msort,["close","proj","stake","left","alpha"],"proj");S.vmin=[0,10,25,50,100,250].includes(+U.vmin)?+U.vmin:0;S.view=ok(U.view,["all","for","against"],"all");S.po=!!U.po;
  S.sort=ok(U.sort,["impact","alpha","game"],"impact");S.status=ok(U.status,["all","active","done"],"all")}
-const saveUI=()=>store.set("rfa-ui",{tab:S.tab,view:S.view,sort:S.sort,status:S.status,money:S.money,vmin:S.vmin,msort:S.msort});
+const saveUI=()=>store.set("rfa-ui",{po:S.po,tab:S.tab,view:S.view,sort:S.sort,status:S.status,money:S.money,vmin:S.vmin,msort:S.msort});
 S.buy=store.get("rfa-buy")||{};
 let USER=store.get("rfa-user"),UID=USER?String(USER.id):"";
 const TANK=new Set(store.get("rfa-tank")||[]);
@@ -356,13 +363,29 @@ async function pinfo(pid){
   return [((m.first_name||"")+" "+(m.last_name||"")).trim()||pid,m.position||"?",m.team||"FA",m.espn_id?String(m.espn_id):""];
 }
 
+// Playoff filter: S.raw is the week as loaded (every league); S.data is what the tabs show. With "Playoff teams
+// only" on, leagues you're out of are dropped from Games and Players; Matchups and Settings still list every league.
+function poView(raw){
+  if(!S.po||!raw||!raw.rows)return raw;
+  const keep=x=>x.alive!==false,by={},rows=[];
+  for(const r of raw.rows){const fl=r.fl.filter(keep),al=r.al.filter(keep);if(!fl.length&&!al.length)continue;
+    rows.push(by[r.pid]={...r,fl,al,f:fl.length,a:al.length,net:fl.length-al.length})}
+  const games=raw.games.map(g=>({...g,rows:g.rows.filter(r=>by[r.pid]).map(r=>by[r.pid]).sort((a,b)=>(b.f+b.a)-(a.f+a.a)||Math.abs(b.net)-Math.abs(a.net)||a.name.localeCompare(b.name))})).filter(g=>g.rows.length);
+  return {...raw,rows,games,leagues:(raw.lgList||[]).filter(keep).length};
+}
+function setData(raw){S.raw=raw||null;S.data=poView(raw)}
+const poCounts=raw=>{const l=(raw&&raw.lgList)||[];return{all:l.length,out:l.filter(x=>x.alive===false).length}};
+function poBar(){   // shown on Games and Players once any league is out of the playoffs
+  const c=poCounts(S.raw);if(!c.out)return "";
+  return `<div class="pobar"><button class="posw" role="switch" aria-checked="${!!S.po}" data-po="1"><span class="trk" aria-hidden="true"></span>Playoff teams only</button><span class="sub">${S.po?`${c.all-c.out} of ${c.all} leagues`:`${c.out} of ${c.all} out`}</span></div>`;
+}
 async function load(week){
   const state=await get(API+"/state/nfl");
   S.season=state.league_season; S.curWeek=state.week;
   const w=week||state.week;
   const [leagues,sched]=await Promise.all([get(`${API}/user/${UID}/leagues/nfl/${S.season}`),
     get(`https://api.sleeper.app/schedule/nfl/regular/${S.season}`)]);
-  const lgs=leagues.filter(l=>l.status==="in_season"&&Number((l.settings||{}).best_ball||0)!==1);
+  const lgs=leagues.filter(l=>(l.status==="in_season"||l.status==="post_season")&&Number((l.settings||{}).best_ball||0)!==1);
   const games={};
   for(const g of sched){if(g.week!==w)continue;games[g.away+"@"+g.home]={away:g.away,home:g.home,date:g.date,status:g.status,rows:[]}}
   const teamGame={};for(const k in games){teamGame[games[k].away]=k;teamGame[games[k].home]=k}
@@ -375,21 +398,33 @@ async function load(week){
         get(`${API}/league/${lg.league_id}/matchups/${w}`),get(`${API}/league/${lg.league_id}/users`)]);
       const mine=rosters.find(r=>String(r.owner_id)===UID||(r.co_owners||[]).includes(UID)); if(!mine)return;
       const my=mus.find(m=>m.roster_id===mine.roster_id); if(!my)return; nLg++;
-      lgList.push({id:String(lg.league_id),name:(lg.name||"").trim()+(TANK.has(String(lg.league_id))?" (tank)":"")});
+      const lgI=lgList.push({id:String(lg.league_id),name:(lg.name||"").trim()+(TANK.has(String(lg.league_id))?" (tank)":"")});
       const opp=my.matchup_id==null?null:mus.find(m=>m.matchup_id===my.matchup_id&&m.roster_id!==mine.roster_id);
       const oroster=opp&&rosters.find(r=>r.roster_id===opp.roster_id);
       const ou=oroster&&users.find(u=>u.user_id===oroster.owner_id);
       const oname=String(ou?((ou.metadata||{}).team_name||ou.display_name):"?").trim();
       const tank=TANK.has(String(lg.league_id)), lname=(lg.name||"").trim()+(tank?" (tank)":"");
+      // Still alive: in a playoff week, you're in the winners bracket and haven't lost a round played before
+      // this week (round r is played in week playoff_week_start+r-1). Before the playoffs every league is alive.
+      // If the bracket can't be read, the league counts as alive.
+      const lst=lg.settings||{},pws=Number(lst.playoff_week_start)||0,po=pws>0&&w>=pws,rid=mine.roster_id;
+      let alive=true,known=false;
+      if(po){try{const br=await get(`${API}/league/${lg.league_id}/winners_bracket`);
+        if(Array.isArray(br)&&br.length){known=true;
+          alive=br.some(b=>b.t1===rid||b.t2===rid||b.w===rid||b.l===rid)&&!br.some(b=>b.l===rid&&pws+Number(b.r)-1<w)}}catch(e){}}
+      // No opponent: a playoff bye, or out of the playoffs. Those points decide nothing, so the starters
+      // don't count. Only a regular-season median league still scores a week with no opponent.
+      const idle=opp||!(po||Number(lst.league_average_match)!==1)?"":!known?"none":alive?"bye":"out";
       {const labels=(lg.roster_positions||[]).filter(p=>!["BN","IR","TAXI"].includes(p)),sc=lg.scoring_settings||{};
        const sp=(stats)=>{let t=0;for(const k in stats){if(sc[k])t+=stats[k]*sc[k]}return Math.round(t*100)/100};
        const side=m=>m?{pts:Number(m.points)||0,st:(m.starters||[]).map((pid,i)=>({pid:String(pid),slot:labels[i]||"",pts:Number((m.starters_points||[])[i])||0,proj:sp(projs[String(pid)]||{})})).filter(x=>x.pid)}:null;   // pid "0" is an empty starter slot
-       muOut.push({id:String(lg.league_id),name:(lg.name||"").trim(),tank,opp:oname,rid:mine.roster_id,orid:opp?opp.roster_id:null,me:side(my),them:side(opp)});}
-      for(const [list,own] of [[my.starters,true],[opp?opp.starters:[],false]]){
+       muOut.push({id:String(lg.league_id),name:(lg.name||"").trim(),tank,opp:oname,idle,alive,rid:mine.roster_id,orid:opp?opp.roster_id:null,me:side(my),them:side(opp)});}
+      lgList[lgI-1].alive=alive;
+      if(!idle)for(const [list,own] of [[my.starters,true],[opp?opp.starters:[],false]]){
         const side=(own!==tank)?"f":"a";
         for(const pid of new Set((list||[]).map(String))){
           if(!pid||pid==="0"||pid==="None")continue;
-          (shares[pid]=shares[pid]||{f:[],a:[]})[side].push({lg:lname,id:String(lg.league_id),opp:oname,t:tank});
+          (shares[pid]=shares[pid]||{f:[],a:[]})[side].push({lg:lname,id:String(lg.league_id),opp:oname,t:tank,alive});
         }}
     }catch(e){failed++;failedNames.push((lg.name||"").trim()||"a league");console.warn(lg.name,e)}
   });
@@ -704,12 +739,12 @@ function muCard(c){
   const live=!!m.them&&!c.over,v=live?c.pm:c.margin,even=Math.abs(v)<.05;   // while players are left, the pill is the projected finish
   const good=!even&&(m.tank?v<0:v>0),bad=!even&&(m.tank?v>0:v<0);
   const mg=Math.abs(c.margin).toFixed(1);
-  const now=!m.them?"No opponent":c.margin===0?"Tied":c.over?(c.margin>0?"Won by ":"Lost by ")+mg:(c.margin>0?"Up ":"Down ")+mg;
+  const now=!m.them?({bye:"Playoff bye",out:"Eliminated",none:"No game this week"}[m.idle]||"No opponent"):c.margin===0?"Tied":c.over?(c.margin>0?"Won by ":"Lost by ")+mg:(c.margin>0?"Up ":"Down ")+mg;
   const txt=(live?(even?"Proj tie":(c.pm>0?"Proj win by ":"Proj loss by ")+Math.abs(c.pm).toFixed(1)):now)+(m.tank&&m.them&&!even?(good?" · good":" · bad"):"");
   const toss=live&&Math.abs(c.pm)<5,cls=!m.them||even||toss?"z":good?"p":bad?"n":"z";
   const short=(live?(even?"Proj tie":`Proj ${c.pm>0?"W":"L"} ${Math.abs(c.pm).toFixed(1)}`):c.over&&m.them&&c.margin?`${c.margin>0?"W":"L"} ${mg}`:now)+(m.tank&&m.them&&!even?(good?" · good":" · bad"):"");   // pinned header: one line
   const verdict=live?"Now: "+now.toLowerCase():"";
-  const leftTxt=c.over?"Final":m.them?`You ${c.a.left.length} left · them ${c.b.left.length}`:`${c.a.left.length} left`;
+  const leftTxt=m.idle?"Points don't count this week":c.over?"Final":m.them?`You ${c.a.left.length} left · them ${c.b.left.length}`:`${c.a.left.length} left`;
   const nE=c.a.empty.length,emp=nE&&!c.over?` · <span class="warn">${nE} empty slot${nE===1?"":"s"}</span>`:"";
   const body=m.them?`<div class="msd"><div class="msh"><b>You · ${f1(c.a.pts)}</b><span><b>${c.a.left.length}</b> left · proj <b>${f1(c.a.final)}</b></span></div>${c.over?"":`<div class="msr ${m.tank?"a":"f"}">${m.tank?"Root against these (tank)":"Root for these"}</div>`}${muRows(c,"me",c.a)}</div>
     <div class="msd"><div class="msh"><b>${esc(m.opp)} · ${f1(c.b.pts)}</b><span><b>${c.b.left.length}</b> left · proj <b>${f1(c.b.final)}</b></span></div>${c.over?"":`<div class="msr ${m.tank?"f":"a"}">${m.tank?"Root for these (tank)":"Root against these"}</div>`}${muRows(c,"them",c.b)}</div>`
@@ -735,8 +770,8 @@ function matchupsHtml(d){
   const live=all.filter(c=>c.a.left.some(o=>o.st==="in")||(c.b&&c.b.left.some(o=>o.st==="in"))).length;
   const ctl=`<label class="msl"><span class="sr">Sort matchups</span><select id="msortsel" data-fk="ms">${[["proj","Closest projected"],["close","Closest now"],["stake","Biggest buy-in"],["left","Most left"],["alpha","A–Z"]].map(([k,l])=>`<option value="${k}"${S.msort===k?" selected":""}>${l}</option>`).join("")}</select></label>`;
   const asOf=new Date(Math.max(S.mAt,d.at)).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"});
-  const toss=c=>!!c.m.them&&!c.over&&Math.abs(c.pm)<5,way=c=>{const v=c.over?c.margin:c.pm;return c.m.them&&!toss(c)&&Math.abs(v)>=.05?(c.m.tank?v<0:v>0):null},yes=full.filter(c=>way(c)===true).length,no=full.filter(c=>way(c)===false).length,ts=full.filter(toss).length,nt=full.filter(c=>c.m.tank).length;
-  const tally=`<div class="mhead"><p class="mtally"><b class="g nw">${yes} your way</b> · <b class="b nw">${no} not</b>${ts?` · <b class="tu nw">${ts} toss-up${ts===1?"":"s"}</b>`:""}${full.length-yes-no-ts?` · <span class="nw">${full.length-yes-no-ts} even</span>`:""}<span class="sub mas">${qq?"All leagues · ":""}${full.some(c=>!c.over)?"Projected · ":""}as of ${asOf}</span></p>${ctl}</div>`;
+  const toss=c=>!!c.m.them&&!c.over&&Math.abs(c.pm)<5,way=c=>{const v=c.over?c.margin:c.pm;return c.m.them&&!toss(c)&&Math.abs(v)>=.05?(c.m.tank?v<0:v>0):null},yes=full.filter(c=>way(c)===true).length,no=full.filter(c=>way(c)===false).length,ts=full.filter(toss).length,nt=full.filter(c=>c.m.tank).length,nb=full.filter(c=>c.m.idle).length;
+  const tally=`<div class="mhead"><p class="mtally"><b class="g nw">${yes} your way</b> · <b class="b nw">${no} not</b>${ts?` · <b class="tu nw">${ts} toss-up${ts===1?"":"s"}</b>`:""}${full.length-yes-no-ts-nb?` · <span class="nw">${full.length-yes-no-ts-nb} even</span>`:""}${nb?` · <span class="nw">${nb} off this week</span>`:""}<span class="sub mas">${qq?"All leagues · ":""}${full.some(c=>!c.over)?"Projected · ":""}as of ${asOf}</span></p>${ctl}</div>`;
 
   const o=S.mfin??(!act.length);
   if(qq&&!all.length)return tally+`<div class="card"><div class="empty">No league or opponent matches “${esc(qq)}”.</div></div>`;
@@ -923,7 +958,7 @@ function renderInner(){
     <label class="sortl"><span class="sub">Games</span><select id="stsel" data-fk="sel2" aria-label="Which games">${[["all","All games"],["active","Not final"],["done","Final"]].map(([k,l])=>`<option value="${k}"${S.status===k?" selected":""}>${l}</option>`).join("")}</select></label>
     ${nf?`<button class="fclear" data-clearf="1"><span>Clear filters</span><span aria-hidden="true">✕</span></button>`:""}</div>`:"");
   if(S.tab==="players"){
-    if(S.money){out.innerHTML=valueHtml(d,q);return}
+    if(S.money){out.innerHTML=poBar()+valueHtml(d,q);return}
     const view=q?"all":S.view;   // searching always searches everyone
     let rows=d.rows.slice();
     if(view==="for")rows=rows.filter(r=>r.net>0);if(view==="against")rows=rows.filter(r=>r.net<0);
@@ -958,7 +993,7 @@ function renderInner(){
         h+=`<div class="gdiv">${r.game?esc(r.game.replace("@"," @ "))+(sc?" · "+esc(stText(sc)):""):"Bye / no game"}</div>`}h+=rowHtml(r,true)}
       html=`<div class="card">${h}</div>${more(rows.length)}`;
     }else html=card(rows);
-    out.innerHTML=html;
+    out.innerHTML=poBar()+html;
   }else if(S.tab==="matchups"){
     out.innerHTML=matchupsHtml(d);
   }else{
@@ -994,7 +1029,7 @@ function renderInner(){
     const nudge=d.leagues&&!TANK.size&&!store.get("rfa-tanknudge")?`<div class="nudge1"><button class="lnk" data-settings="1"><b>Tanking a league?</b> Flip its signs in Settings</button><button class="ic nx" data-nudgex="1" aria-label="Dismiss the tanking tip" title="Dismiss"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div>`:"";
     const noBuy=S.money&&!leaguesOf(d).some(l=>effBuy(l.id,l.name)>0);
     const unit=html?`${S.money&&S.vmin&&!noBuy?`<div class="vnote">Counting only leagues with a buy-in of ${money(S.vmin)} or more.<button class="fclear" data-vminclr="1"><span>Count every buy-in</span>${CHEV.replace('class="chev"','class="chev side"')}</button></div>`:""}${noBuy?`<div class="vnote">No buy-ins set yet, so every player shows $0.<button class="fclear" data-settings="1"><span>Set league buy-ins</span>${CHEV.replace('class="chev"','class="chev side"')}</button></div>`:""}`:"";
-    out.innerHTML=nudge+recap+unit+(html||`<div class="empty">${!d.leagues?`No active leagues have matchups for Week ${d.week} yet.<button data-settings="1">Check your username</button>`:!d.schedGames?`No NFL games are scheduled for Week ${d.week}.`:"None of your starters or your opponents' starters play this week."}</div>`);
+    out.innerHTML=nudge+poBar()+recap+unit+(html||`<div class="empty">${!d.leagues&&S.po&&S.raw&&S.raw.leagues?"You're out of the playoffs in every league. Turn off Playoff teams only to see them all.":!d.leagues?`No active leagues have matchups for Week ${d.week} yet.<button data-settings="1">Check your username</button>`:!d.schedGames?`No NFL games are scheduled for Week ${d.week}.`:"None of your starters or your opponents' starters play this week."}</div>`);
   }
 }
 
@@ -1051,11 +1086,12 @@ async function signIn(raw){
 }
 document.addEventListener("submit",e=>{if(e.target.id==="signin"){e.preventDefault();signIn($("#su").value)}});
 document.addEventListener("click",e=>{
-  const t=e.target.closest("[data-reload],[data-gowk],[data-goto],[data-tab],[data-view],[data-unit],[data-rank],[data-show],[data-final],[data-pfin],[data-pbye],[data-peven],[data-clearf],[data-retry],[data-lg],[data-more],[data-help],[data-close],[data-mu],[data-mfin],[data-settings],[data-resetbuy],[data-showall],[data-tank],[data-lgs],[data-signout],[data-nudgex],[data-themepick],[data-setuplink],[data-vminclr],#fb,.head,.row");if(!t)return;
+  const t=e.target.closest("[data-reload],[data-gowk],[data-goto],[data-tab],[data-view],[data-unit],[data-rank],[data-show],[data-final],[data-pfin],[data-pbye],[data-peven],[data-clearf],[data-retry],[data-lg],[data-more],[data-help],[data-close],[data-mu],[data-mfin],[data-settings],[data-resetbuy],[data-showall],[data-tank],[data-po],[data-lgs],[data-signout],[data-nudgex],[data-themepick],[data-setuplink],[data-vminclr],#fb,.head,.row");if(!t)return;
   if(t.dataset.reload){location.replace(location.pathname+"?v="+t.dataset.reload);return}
   if(t.dataset.help!==undefined)openSheet($("#sheet"),t);
   else if(t.dataset.close!==undefined)closeSheet();
   else if(t.dataset.tank!==undefined)setTank(t);
+  else if(t.dataset.po!==undefined){S.po=!S.po;saveUI();setData(S.raw);render();const b=$("[data-po]");if(b)b.focus()}
   else if(t.dataset.setuplink!==undefined)copySetup();
   else if(t.dataset.themepick!==undefined){const id=applyTheme(t.dataset.themepick);store.set("rfa-theme",id);for(const b of t.parentElement.children)b.setAttribute("aria-pressed",b===t)}
   else if(t.dataset.lgs!==undefined){S.lgsOpen=!S.lgsOpen;t.setAttribute("aria-expanded",S.lgsOpen);$("#lglist").hidden=!S.lgsOpen}
@@ -1122,7 +1158,7 @@ async function refresh(week){
   const tok=++S.tok;S.busy=true;S.busyWeek=w;S.loading=true;$("#rf").classList.add("busy");render();
   try{
     const data=await load(w); if(tok!==S.tok)return;
-    S.week=data.week;S.data=data;S.err=null;store.set("rfa-"+data.week,data);
+    S.week=data.week;setData(data);S.err=null;store.set("rfa-"+data.week,data);
     for(let n=1;n<=18;n++)if(Math.abs(n-data.week)>2&&n!==S.curWeek)try{localStorage.removeItem("rfa-"+n)}catch(e){}
     await Promise.all([loadScores(true),loadPts(S.week,true)]); if(tok!==S.tok)return;
     S.loading=false;render();
@@ -1139,7 +1175,7 @@ async function refresh(week){
 }
 function go(n){
   if(n===S.week)return;
-  S.week=n;S.epoch++;S.mopen={};S.gs={};S.sc={};S.sb=null;S.sbErr=false;S.mAt=0;S.data=store.get("rfa-"+n);S.err=null;S.loading=true;
+  S.week=n;S.epoch++;S.mopen={};S.gs={};S.sc={};S.sb=null;S.sbErr=false;S.mAt=0;setData(store.get("rfa-"+n));S.err=null;S.loading=true;
   render();
   clearTimeout(S.stepT);S.stepT=setTimeout(()=>refresh(n),250);
 }
@@ -1179,7 +1215,7 @@ async function checkVersion(){
   }catch(e){}
 }
 setTimeout(checkVersion,3000);
-function boot(){const c=store.get("rfa-last");if(c&&c.rows){S.data=c;render()}
-  refresh().then(()=>{if(S.data)store.set("rfa-last",S.data)})}
+function boot(){const c=store.get("rfa-last");if(c&&c.rows){setData(c);render()}
+  refresh().then(()=>{if(S.raw)store.set("rfa-last",S.raw)})}
 if(!importSetup()){if(UID)boot();else render()}
 </script></body></html>
